@@ -1,0 +1,16 @@
+{
+  "name": "openwaldo-lab",
+  "policy": {
+    "allow": ["experiments", "scripts", "tests", "README.md"],
+    "deny": [".factory", "tests/test_repo.py"]
+  },
+  "checks": [
+    {
+      "id": "unit-tests",
+      "kind": "docker",
+      "image": "node:24.11.0-bookworm",
+      "argv": ["python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-v"],
+      "timeoutMs": 120000
+    }
+  ]
+}
