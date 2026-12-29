@@ -38,4 +38,8 @@ Python 3.11+, standard library only. From the repository root:
 - `score.py` prints hits, total and missing for each level and for controls. `total` counts only secrets that have a completion, so a missing one is never a miss.
 - `--trained` is optional. It adds `trained`: each level split by how many occurrences are in the records actually trained on (including 0).
 
+One seed end to end (add `--identical` for the extra arm; repeat the command to resume):
+
+    python3 experiments/101-planted-secrets/train.py --seed 1
+
 Tests: `python3 -m unittest discover tests`
