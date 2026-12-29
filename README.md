@@ -29,3 +29,4 @@ Each folder under `experiments/` holds a compose and a short note: hypothesis, c
 | # | Question | Result |
 |---|---|---|
 | 001 | Does the pipeline train end to end on this Mac? | Yes. 197 s, held-out loss 5.02 to 2.01 |
+| 002 | How close do we get to the upstream result? | 1.53 against 1.51, in 40 min; overtrains after step 1,250 |

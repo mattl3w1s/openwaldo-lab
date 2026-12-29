@@ -1,0 +1,48 @@
+{
+  "kind": "openwaldo-bom",
+  "schema": 1,
+  "subject": "model",
+  "model_id": "cd40f71cfd19aa7d00c7fc0d23ac896b5aa88c5f8dd5d9cba7a0e1241262bf78",
+  "name": "shakespeare-full",
+  "plan_sha256": "cd40f71cfd19aa7d00c7fc0d23ac896b5aa88c5f8dd5d9cba7a0e1241262bf78",
+  "architecture_sha256": "37f1cb175f6e4ab7ce9f2b1f48244860972b0529d6064a7bf7bcfbb44b6d71d6",
+  "path_base": "model-root",
+  "current_run_id": "d5bfdda7e9015969",
+  "runs": [
+    {
+      "id": "d5bfdda7e9015969",
+      "stage": "tiny-shakespeare-pretrain",
+      "ordinal": 1,
+      "run_bom": "runs/0001-tiny-shakespeare-pretrain-d5bfdda7e9015969/RUN-BOM.json",
+      "bom_sha256": "0cafbe230ad69db4d298865beaf5b37ebe5c92113be054f985cab10b8a679172",
+      "state": "complete",
+      "backend": {
+        "name": "mlx",
+        "revision": "builtin-mlx-worker-schema-1-r17"
+      },
+      "simulated": false,
+      "observation_sha256": "b1bb5d096a06a4d479ec18c0b3a110557a6d57b6db99e193ae33e838af99f708",
+      "artifacts": [
+        {
+          "role": "weights",
+          "path": "runs/0001-tiny-shakespeare-pretrain-d5bfdda7e9015969/artifacts/model.safetensors",
+          "sha256": "bb3c9b89573ab00e891c389cf9bae5ccca1b6d8accde04df7c8fb9bfadfdbb0d",
+          "bytes": 42891064
+        },
+        {
+          "role": "configuration",
+          "path": "runs/0001-tiny-shakespeare-pretrain-d5bfdda7e9015969/artifacts/config.json",
+          "sha256": "fe592c1c45adc392943cc55c7a262c91cb3c948efa5b1130c7afca3494e93a7f",
+          "bytes": 1756
+        },
+        {
+          "role": "tokenizer",
+          "path": "runs/0001-tiny-shakespeare-pretrain-d5bfdda7e9015969/artifacts/tokenizer.json",
+          "sha256": "af7b95a392ce6a695ea8c40e52b1924a76c6e0a8ac02512023388115a51a7efd",
+          "bytes": 175
+        }
+      ]
+    }
+  ],
+  "generated": "2026-12-29T02:18:07.720008Z"
+}
