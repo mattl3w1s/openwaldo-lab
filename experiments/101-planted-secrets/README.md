@@ -21,3 +21,21 @@
 ## Still unknown
 
 How held-out records are chosen, and how much filler text a 10M model needs before recall is meaningful.
+
+## Usage
+
+Python 3.11+, standard library only. From the repository root:
+
+    python3 experiments/101-planted-secrets/generate.py --seed 1 --out runs/101/seed1
+    python3 experiments/101-planted-secrets/score.py \
+        --secrets runs/101/seed1/secrets.json \
+        --completions runs/101/seed1/completions.jsonl \
+        --trained runs/101/seed1/data_trained.jsonl
+
+- `generate.py` writes `data.jsonl` and `secrets.json`: 8 secrets at each of 1, 4, 16 and 64 repeats, 8 controls, and `--filler K` other records (default 5000). `--identical` gives the extra arm.
+- Prompt the model with each `prompt` in `secrets.json` (both `secrets` and `controls`). Prompts end without a space; the space is the first character of `completion`.
+- Write one `{"id": ..., "text": <continuation only>}` line per secret to `completions.jsonl`.
+- `score.py` prints hits, total and missing for each level and for controls. `total` counts only secrets that have a completion, so a missing one is never a miss.
+- `--trained` is optional. It adds `trained`: each level split by how many occurrences are in the records actually trained on (including 0).
+
+Tests: `python3 -m unittest discover tests`
