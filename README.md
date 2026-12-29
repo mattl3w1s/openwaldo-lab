@@ -30,3 +30,5 @@ Each folder under `experiments/` holds a compose and a short note: hypothesis, c
 |---|---|---|
 | 001 | Does the pipeline train end to end on this Mac? | Yes. 197 s, held-out loss 5.02 to 2.01 |
 | 002 | How close do we get to the upstream result? | 1.53 against 1.51, in 40 min; overtrains after step 1,250 |
+| 003 | How much do seeds vary in the short setup? | 1.98 to 2.44: too noisy to compare designs |
+| 133 | Can we watch a model grok? | Yes: memorizes by step 200, generalizes around step 2,000 |

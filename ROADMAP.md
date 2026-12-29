@@ -17,7 +17,7 @@ Written 2026-12-28. Small models on one M2 Pro (32 GB). The aim is to learn, and
 |---|---|---|
 | 001 | Does the pipeline work? **Done** | 3 min |
 | 002 | Full Tiny Shakespeare (81.9M tokens). **Done**: 1.53, upstream 1.51 | 40 min |
-| 003 | How much does loss vary across three seeds? This is the noise floor for everything later | 10 min |
+| 003 | How much does loss vary across three seeds? This is the noise floor for everything later. **Done**: 0.45 spread, so lengthen the setup first | 10 min |
 | 004 | Depth or width at about 10.7M parameters? | 20 min |
 | 005 | Byte tokenizer or trained byte-BPE, in bits per byte? | 30 min |
 
