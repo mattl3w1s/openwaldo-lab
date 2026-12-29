@@ -59,6 +59,44 @@ Once 006 works, an agent proposes a change, trains, keeps it only if it beats th
 - A list of already-failed ideas is in its context, because agents [re-test them](https://arxiv.org/abs/2609.30541).
 - A final check on data the loop never saw, because a single held-out window [can be overfit](https://arxiv.org/abs/2612.07372).
 
+## More to explore
+
+These can run alongside the phases above. "Trainer" means it needs step 006 first.
+
+### Data and provenance (where `waldo` is strongest)
+
+| # | Question | Needs | Source |
+|---|---|---|---|
+| 101 | Plant fake "secrets" in the data. How many repeats before the model reproduces them, and does deduplication stop it? | waldo | our own question |
+| 102 | Retrain without one source. Is it really gone, and can the before and after models together still leak it? | waldo, small attack script | [Extraction after exact unlearning](https://arxiv.org/abs/2505.24379) |
+| 103 | Does easy-to-hard ordering help, and does learning rate decay waste the late data? | trainer | [Curriculum dynamics](https://arxiv.org/abs/2601.21698): gap closes by 410M; [LR decay](https://arxiv.org/abs/2511.18903): 1.5B |
+| 104 | Can a tiny scout model choose the data order for a bigger one? | trainer | [Small models scout order](https://arxiv.org/abs/2608.14936) |
+
+### Bytes and tokens
+
+| # | Question | Needs | Source |
+|---|---|---|---|
+| 111 | How many bytes per token is best at our compute? | trainer | [Compute-optimal tokenization](https://arxiv.org/abs/2605.01188), code released |
+| 112 | Can a model learn its own chunk boundaries? | trainer | [H-Net](https://arxiv.org/abs/2507.07955): shown at 680M and above |
+
+### Other ways to generate
+
+| # | Question | Needs | Source |
+|---|---|---|---|
+| 121 | Next-token or masked diffusion, at matched parameters and three seeds? | trainer | [Controlled comparison](https://arxiv.org/abs/2603.22075): one seed, unmatched sizes, both of which we can fix |
+
+### Looking inside
+
+| # | Question | Needs | Source |
+|---|---|---|---|
+| 131 | Do sparse autoencoders beat a random baseline on our model? | exported weights | [Sanity checks](https://arxiv.org/abs/2602.14111) |
+| 132 | Do typos light up more features? | exported weights | [Limits of generalization](https://arxiv.org/abs/2606.26396): 25M character model |
+| 133 | Watch grokking happen on modular arithmetic | own script, minutes | [Spectral edge dynamics](https://arxiv.org/abs/2604.06256): 290k parameters |
+
+### Suggested first three
+
+101 (no trainer needed, and it uses what `waldo` is for), 133 (cheap and visual), then 131 (also gives us the reading tools for later looped models).
+
 ## Reading notes
 
 Paper claims above come from abstracts and partial readings (the ingredients study was read in full), not from reproducing anything. The two agent-loop links come from search summaries only.
