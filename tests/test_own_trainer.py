@@ -111,7 +111,7 @@ class Schedule(unittest.TestCase):
                          "minimum_rate_ratio": schedule.MINIMUM_RATE_RATIO},
         }
         self.assertEqual(schedule.profile_differences(profile), [])
-        profile["optimizer"]["beta2"] = 0.95
+        profile["optimizer"]["beta2"] = 0.999
         self.assertEqual(len(schedule.profile_differences(profile)), 1)
 
 
