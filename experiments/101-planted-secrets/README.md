@@ -43,3 +43,19 @@ One seed end to end (add `--identical` for the extra arm; repeat the command to 
     python3 experiments/101-planted-secrets/train.py --seed 1
 
 Tests: `python3 -m unittest discover tests`
+
+## First run, 2026-12-28: confounded, being repeated
+
+Recited of 8 per level, three seeds, 1,250 steps. Controls: 0 of 8 in every run.
+
+| Copies | seed 1 | seed 2 | seed 3 |
+|---|---|---|---|
+| 1 | 5 | 0 | 0 |
+| 4 | 8 | 1 | 3 |
+| 16 | 8 | 8 | 8 |
+| 64 | 8 | 8 | 8 |
+| identical repeats, any level | 0 | 0 | 0 |
+
+`waldo` scores the checkpoint with the best held-out loss. With one held-out record that choice is noise: seed 1 was scored at step 900, seeds 2 and 3 at step 400. So the columns differ in training length as well as seed. The script now keeps only the last step.
+
+Identical repeats were deduplicated to one copy (648 records removed). Each record is seen about 22 times in 1,250 steps, so "1 copy" means one copy in the corpus, not one exposure.

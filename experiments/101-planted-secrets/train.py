@@ -162,7 +162,9 @@ def build_index(out, waldo, env):
 def compose(seed, steps):
     return COMPOSE.format(dataset=DATASET, seed=seed, tokens=steps * TOKENS_PER_STEP,
                           warmup=max(1, min(100, steps // 20)),
-                          interval=max(1, min(100, steps // 4)))
+                          # Only the last step, so waldo cannot pick an earlier checkpoint
+                          # on the noise of a one-record held-out set.
+                          interval=steps)
 
 
 def continuation(stdout, prompt):

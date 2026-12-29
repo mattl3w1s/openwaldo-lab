@@ -102,7 +102,7 @@ class Train(unittest.TestCase):
 
         compose = (out / "compose.yaml").read_text()
         for line in ("- lab/secrets101", "tokens: 65536", "seed: 1", "warmup_steps: 1",
-                     "checkpoint_every: 1", "evaluate_every: 1",
+                     "checkpoint_every: 4", "evaluate_every: 4",
                      "evaluation_max_records: 1"):
             self.assertIn(line + "\n", compose)
         self.assertNotIn("filter:", compose)
