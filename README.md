@@ -20,6 +20,8 @@ Then `waldo status` (inside this directory) should report the MLX backend as rea
 
 Upstream guides: <https://github.com/openwaldo/docs/tree/main/training>
 
+See [ROADMAP.md](ROADMAP.md) for what comes next.
+
 ## Experiments
 
 Each folder under `experiments/` holds a compose and a short note: hypothesis, change, result.

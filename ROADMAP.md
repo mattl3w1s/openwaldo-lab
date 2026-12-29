@@ -1,0 +1,64 @@
+# Roadmap
+
+Written 2026-12-28. Small models on one M2 Pro (32 GB). The aim is to learn, and to check which published effects show up at about 10M parameters. Most papers below were run at 10 to 300 times that size or more, so "no effect here" is not a refutation.
+
+## Rules for every experiment
+
+1. Write the hypothesis, the comparison and the stopping rule before running.
+2. Change one thing. Match parameters **and** say what happened to compute (loops cost more per parameter).
+3. Three seeds before calling a difference real.
+4. Keep a test split that is never used to choose anything, including checkpoints.
+5. Compare tokenizers in bits per byte, never in per-token loss.
+6. Record failed runs.
+
+## Phase 0: baselines (waldo only)
+
+| # | Question | Est. time |
+|---|---|---|
+| 001 | Does the pipeline work? **Done** | 3 min |
+| 002 | Full Tiny Shakespeare (81.9M tokens) | 40 min |
+| 003 | How much does loss vary across three seeds? This is the noise floor for everything later | 10 min |
+| 004 | Depth or width at about 10.7M parameters? | 20 min |
+| 005 | Byte tokenizer or trained byte-BPE, in bits per byte? | 30 min |
+
+Times assume the 5M-token setup except 002, and are estimates.
+
+## Phase 1: our own trainer
+
+`waldo` supports one decoder family and AdamW only, so the rest needs a small MLX trainer that reads `waldo index export` data.
+
+| # | Question |
+|---|---|
+| 006 | Can it reproduce 003 within the noise floor? Nothing below counts until it does |
+
+## Phase 2: looped (recurrent-depth) models
+
+| # | Question | Source |
+|---|---|---|
+| 007 | Loop the whole stack, or only a middle block between a prelude and coda? | [Looped models done right](https://arxiv.org/abs/2610.23036): sandwich won at 730M |
+| 008 | How much is one extra loop worth against one extra layer? Sweep loops 1, 2, 4 at equal effective depth | [Iso-depth scaling](https://arxiv.org/abs/2604.21106): about 0.46 of a layer's value, fitted on much larger budgets |
+| 009 | Does training become unstable without a constrained input injection? | [Parcae](https://arxiv.org/abs/2604.12946): ablations at 100M to 140M |
+| 010 | Loop each layer twice, or the whole stack twice? | [Loop the Loopies](https://arxiv.org/abs/2607.16051): layer loops win only late in very long runs, so expect a tie |
+| 011 | Do more loops at test time than in training help? | [Huginn](https://arxiv.org/abs/2502.05171) |
+
+Background: [survey of looped transformers](https://arxiv.org/abs/2611.35712), [training recipes](https://arxiv.org/abs/2610.00673).
+
+## Phase 3: optimizers and reasoning
+
+| # | Question | Source |
+|---|---|---|
+| 012 | Muon or a *tuned* AdamW? Log failed orthogonalization blocks | [Ingredients study](https://arxiv.org/abs/2611.24540): Muon helped at 51.5M, two seeds; [silent Muon failures](https://arxiv.org/abs/2612.08388), seen at 124M and above |
+| 013 | Do multi-timescale averages beat nested loops for Sudoku at 5M? Time 500 steps first | [Simpler Tiny Recursive Models](https://arxiv.org/abs/2611.23677): no released code yet |
+
+## Phase 4: let an agent run the loop
+
+Once 006 works, an agent proposes a change, trains, keeps it only if it beats the noise floor, and records the result. Factory can run this.
+
+- The agent cannot edit the evaluation code or see the test split.
+- Fixed budget of runs and wall time per round.
+- A list of already-failed ideas is in its context, because agents [re-test them](https://arxiv.org/abs/2609.30541).
+- A final check on data the loop never saw, because a single held-out window [can be overfit](https://arxiv.org/abs/2612.07372).
+
+## Reading notes
+
+Paper claims above come from abstracts and partial readings (the ingredients study was read in full), not from reproducing anything. The two agent-loop links come from search summaries only.
