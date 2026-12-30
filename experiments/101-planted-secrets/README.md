@@ -82,6 +82,13 @@ Training went normally (held-out loss 0.22 to 0.26, against 0.21 to 0.28 in the 
 
 The first guess (seeing the form often helps) does not explain the gap between the first two arms by itself.
 
+## Sweep and longer training (written before running)
+
+All with `--identical`, seeds 1, 2, 3, scored on the same 32 secrets. One run each.
+
+- **Sweep:** `--distractors` 50, 150 and 300, beside the finished 0 (mean 18.3 of 32) and 648 (mean 0.7). **Rule:** recall falls with the number of other facts if the five means never rise by more than 3 from one count to the next. The corpus grows from 5,032 to 5,680 records, so exposures per record fall slightly.
+- **Longer training:** 648 distractors at 5,000 steps (four times as long), with `--tag long`. **Rule:** recall comes back with training if the mean is at least 10 of 32; it does not if the mean is under 3; between is unclear.
+
 ## First run, 2026-12-28: confounded, then repeated above
 
 Recited of 8 per level, three seeds, 1,250 steps. Controls: 0 of 8 in every run.

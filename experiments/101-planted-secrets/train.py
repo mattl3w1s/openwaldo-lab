@@ -200,6 +200,8 @@ def main():
                         help="the extra arm: identical repeats")
     parser.add_argument("--distractors", type=int, default=0, metavar="N",
                         help="passed to generate.py")
+    parser.add_argument("--tag", default="", help="added to the model and folder names; use one "
+                        "for a different --steps, as waldo keeps models by name and resumes them")
     parser.add_argument("--steps", type=int, default=1250, help="default %(default)s")
     parser.add_argument("--waldo", default="bin/waldo", help="default %(default)s")
     parser.add_argument("--workdir", type=pathlib.Path, default=pathlib.Path("runs/101"),
@@ -211,6 +213,8 @@ def main():
     suffix = "-identical" if args.identical else ""
     if args.distractors:
         suffix += f"-distractors{args.distractors}"
+    if args.tag:
+        suffix += f"-{args.tag}"
     model = f"secrets101-seed{args.seed}{suffix}"
     out = (args.workdir / f"seed{args.seed}{suffix}").resolve()
     out.mkdir(parents=True, exist_ok=True)
