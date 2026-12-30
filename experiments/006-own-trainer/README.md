@@ -1,6 +1,6 @@
 # 006: Our own trainer
 
-**Status: not yet run.**
+**Status: run 2026-12-29. Reproduced.**
 
 **Question:** can a small MLX trainer of our own reproduce experiment 003 within its noise floor?
 
@@ -15,6 +15,16 @@
 | 44 | 1.5149 | 1.5214 |
 
 Reproduced if every seed is within 0.03 of waldo at both steps. Otherwise record the failed runs, check the assumptions below, and do not start later experiments.
+
+## Result
+
+| Seed | ours, step 1200 | difference | ours, step 1250 | difference |
+|---|---|---|---|---|
+| 42 | 1.4977 | +0.0079 | 1.5041 | +0.0070 |
+| 43 | 1.5168 | +0.0008 | 1.5131 | -0.0065 |
+| 44 | 1.5156 | +0.0007 | 1.5209 | -0.0005 |
+
+Every seed is within 0.03 of waldo at both steps. One run each, on MLX 0.33.0, with the laptop also running other jobs, so the wall times in `result.json` are not a clean benchmark.
 
 ## Files
 

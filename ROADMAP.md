@@ -29,7 +29,20 @@ Times assume the 5M-token setup except 002, and are estimates.
 
 | # | Question |
 |---|---|
-| 006 | Can it reproduce 003 within the noise floor? Nothing below counts until it does |
+| 006 | Can it reproduce 003 within the noise floor? Nothing below counts until it does. **Done: yes**, three seeds within 0.008 |
+
+## Current focus (updated 2026-12-29)
+
+The trainer is verified, so the main line is now a **training speedrun** on it. After that the phases below resume.
+
+| # | Question |
+|---|---|
+| 140 | On an otherwise idle machine, how many seconds does the 006 trainer take to reach held-out loss 1.53? Three seeds. This is the number to beat |
+| 141 | Which single change lowers it most? Try one at a time (compiled training step, batch and learning-rate schedule, Muon, smaller model), three seeds each |
+
+The held-out tail is also what decides when the target is reached, so 140 and 141 need a second, untouched test split before any claim.
+
+Queued and running now: 004 (depth or width), then the corrected 101 reruns. The public-scale reference for this kind of work is [modded-nanogpt](https://github.com/KellerJordan/modded-nanogpt); ours is a laptop-sized version of the same discipline.
 
 ## Phase 2: looped (recurrent-depth) models
 
