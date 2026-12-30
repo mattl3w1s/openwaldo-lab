@@ -22,3 +22,9 @@
 
 One seed per problem. This can show a large token effect. It cannot settle accuracy.
 Answers are read from the last "Answer: <number>" in the reply; a reply without one counts as wrong. Output is capped at 12,000 tokens.
+
+## Pilot, 2026-12-30, and the number of test problems
+
+Three pilot problems per arm. All arms ran at about **18 output tokens a second** on an M2 Pro. The effort setting appears in the rendered prompt as `Thinking effort level: 0.7`, the server lists the adapter as loaded, and repeating a request with the same seed gives identical output. The pilot's token ratios are not evidence; three problems cannot show anything.
+
+**Test set: 60 problems (20 of each kind), fixed now, before any was run.** At the pilot's speed this is about four hours. The rule's accuracy line becomes: the edit answers at most 4 fewer of the 60 correctly than the unedited model.

@@ -11,6 +11,10 @@ At $0.89 an hour, with 1.3x overhead.
 | C: both benchmarks, high and xhigh, 3 arms, 5 seeds | 196.9 | 1016 h, $904 | 356 h, $316 | 142 h, $127 |
 | D: both benchmarks, all six efforts, 3 arms, 1 seed | 79.2 | 409 h, $364 | 143 h, $127 | 57 h, $51 |
 
+## At home instead
+
+Measured on the M2 Pro (pilot, one request at a time): about 18 tokens a second. Plan A would take about 57 hours (2.4 days) and plan B about 12 days, at no cost.
+
 ## Where the numbers come from
 
 - **Tokens:** the [model card](https://huggingface.co/Ash-Eriga/Inkling-2-Mini-Thinkingless)'s totals. Our runs will differ.
