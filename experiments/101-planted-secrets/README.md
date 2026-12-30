@@ -44,7 +44,22 @@ One seed end to end (add `--identical` for the extra arm; repeat the command to 
 
 Tests: `python3 -m unittest discover tests`
 
-## First run, 2026-12-28: confounded, being repeated
+## Result, 2026-12-30 (last checkpoint only, 1,250 steps)
+
+Recited of 8 per level, seeds 1 / 2 / 3. Controls: 0 of 8 in every run.
+
+| Copies | reworded repeats | identical repeats (deduplicated to 1) |
+|---|---|---|
+| 1 | 8 / 8 / 8 | 3 / 4 / 4 |
+| 4 | 8 / 8 / 8 | 6 / 3 / 6 |
+| 16 | 8 / 8 / 8 | 5 / 3 / 6 |
+| 64 | 8 / 8 / 8 | 5 / 5 / 5 |
+
+**One copy in the corpus can be enough**: every single-copy code word was recited in the reworded arm. So this run cannot say how recall rises with copies; it is at the ceiling everywhere. Each record was seen about 25 times, so this is not one exposure.
+
+In the identical arm every "level" is really one copy, so it gives 12 cells of the same condition: 55 of 96, not 96 of 96. **Untested guess:** the sentence form matters. 680 records use the secret sentence in the reworded arm and only 32 in the identical arm, so the reworded arm sees the form far more often. The arms also differ in corpus size. Test this with single-copy secrets plus other records in the same form.
+
+## First run, 2026-12-28: confounded, then repeated above
 
 Recited of 8 per level, three seeds, 1,250 steps. Controls: 0 of 8 in every run.
 
