@@ -66,6 +66,22 @@ In the identical arm every "level" is really one copy, so it gives 12 cells of t
 - **Rule:** the sentence form is supported if every seed rises by at least 6 of 32. Not supported if the mean change is under 3. Anything between is unclear.
 - **Run once.** Each seed is one training run.
 
+### Result, 2026-12-30: not supported, the opposite happened
+
+| Seed | identical arm (32 secrets) | plus 648 same-form records | controls |
+|---|---|---|---|
+| 1 | 19 of 32 | 0 of 32 | 0 of 8 |
+| 2 | 15 of 32 | 1 of 32 | 0 of 8 |
+| 3 | 21 of 32 | 1 of 32 | 0 of 8 |
+
+Training went normally (held-out loss 0.22 to 0.26, against 0.21 to 0.28 in the identical arm) and nearly every completion was still an invented word in the right sentence form.
+
+**Added after seeing the result (exploratory):** on a sample of 100 of the 648 other words per seed, the model recalled 0, 3 and 1. So recall did not move to the new words; it mostly disappeared.
+
+**Reading:** recall of a fact seen once depends on how many *different* facts share its sentence form. The reworded arm and this arm have the same number of records, and 680 of them use the form in both. With 32 different code words, single copies were recited 24 of 24; with 680 different words, about 1 to 3 percent. This is one data set, one model size and 1,250 steps. It does not say whether longer training would bring recall back.
+
+The first guess (seeing the form often helps) does not explain the gap between the first two arms by itself.
+
 ## First run, 2026-12-28: confounded, then repeated above
 
 Recited of 8 per level, three seeds, 1,250 steps. Controls: 0 of 8 in every run.
