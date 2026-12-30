@@ -44,6 +44,15 @@ The held-out tail is also what decides when the target is reached, so 140 and 14
 
 Done 2026-12-30: 004 (deep is worse at 1,250 steps; wide is within noise of the baseline) and the corrected 101 (one copy can be enough; recall is at the ceiling, follow-ups found that other one-off facts in the same sentence form delay recall, and four times the training brings it back). The public-scale reference for this kind of work is [modded-nanogpt](https://github.com/KellerJordan/modded-nanogpt); ours is a laptop-sized version of the same discipline.
 
+## Queue (2026-12-30)
+
+| Order | What | State |
+|---|---|---|
+| 1 | [141](experiments/141-faster/README.md): screen Muon, rate, length and batch size; confirm the winners on three seeds | screening |
+| 2 | [007](experiments/007-looping/README.md): loop the whole stack or only the middle | ready to run |
+| 3 | [201](experiments/201-subliminal/README.md): does a trait pass through unrelated data? | plan; needs save, load and generation in the trainer |
+| 4 | 008: one extra loop against one extra layer, using 007's layouts | after 007 |
+
 ## Phase 2: looped (recurrent-depth) models
 
 | # | Question | Source |

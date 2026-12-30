@@ -24,6 +24,14 @@ WEIGHT_DECAY = 0.1
 EVALUATE_EVERY = 50
 STEPS = TOKENS // (BATCH_SIZE * SEQUENCE_LENGTH)  # 1250; waldo's Go code derives its own
 
+# Experiment 007: the order in which the six blocks run. Repeating an index reuses
+# its weights, so every layout has the same parameters.
+LAYOUTS = {
+    "flat": (0, 1, 2, 3, 4, 5),                              # the baseline
+    "loop2": (0, 1, 2, 3, 4, 5) * 2,                         # the whole stack twice
+    "sandwich": (0, 1) + (2, 3) * 4 + (4, 5),                # only the middle loops
+}
+
 # NOT in the compose: waldo's Go code fills these in and we have not seen it.
 # They are guesses (common defaults) until checked against a run's config.json.
 BETA1 = 0.9

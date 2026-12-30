@@ -23,6 +23,17 @@ data = load("own_data", "data.py")
 schedule = load("own_schedule", "schedule.py")
 
 
+class Layouts(unittest.TestCase):
+    def test_every_block_is_used_and_no_other(self):
+        for order in schedule.LAYOUTS.values():
+            self.assertEqual(set(order), set(range(6)))
+
+    def test_looped_layouts_match_in_depth(self):
+        self.assertEqual(schedule.LAYOUTS["flat"], tuple(range(6)))
+        self.assertEqual(len(schedule.LAYOUTS["loop2"]), 12)
+        self.assertEqual(len(schedule.LAYOUTS["sandwich"]), 12)
+
+
 class CarvedTest(unittest.TestCase):
     def test_takes_the_end_of_training(self):
         self.assertEqual(data.carve_test("abcdefghij", 3), ("abcdefg", "hij"))

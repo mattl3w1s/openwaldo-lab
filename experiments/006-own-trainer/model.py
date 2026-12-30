@@ -71,8 +71,9 @@ class DecoderBlock(nn.Module):
 class DecoderLM(nn.Module):
     """Tied embeddings, pre-norm blocks, final RMSNorm, depth-scaled initialization."""
 
-    def __init__(self):
+    def __init__(self, order=tuple(range(LAYERS))):
         super().__init__()
+        self.order = tuple(order)
         self.embedding = nn.Embedding(VOCABULARY_SIZE, HIDDEN)
         self.layers = [DecoderBlock(HIDDEN, INTERMEDIATE, HEADS, DROPOUT) for _ in range(LAYERS)]
         self.norm = nn.RMSNorm(HIDDEN, eps=1e-5)
@@ -92,8 +93,8 @@ class DecoderLM(nn.Module):
             layer.feed_forward.down.weight = residual(layer.feed_forward.down.weight)
 
     def blocks(self, value):
-        for layer in self.layers:
-            value = layer(value)
+        for index in self.order:
+            value = self.layers[index](value)
         return value
 
     def __call__(self, tokens):

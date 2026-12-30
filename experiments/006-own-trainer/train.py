@@ -69,6 +69,8 @@ def main():
                         help="micro-batches per step, default %(default)s")
     parser.add_argument("--eval-every", type=int, default=schedule.EVALUATE_EVERY,
                         help="default %(default)s")
+    parser.add_argument("--layout", choices=sorted(schedule.LAYOUTS), default="flat",
+                        help="block order (experiment 007), default %(default)s")
     args = parser.parse_args()
     if args.steps < 1:
         parser.error("--steps must be at least 1")
@@ -84,7 +86,7 @@ def main():
     heldout_targets = int(sum(sum(mask) for _, mask in evaluation))
 
     mx.random.seed(args.seed)
-    model = DecoderLM()
+    model = DecoderLM(schedule.LAYOUTS[args.layout])
     model.initialize()
     model.train()
     mx.eval(model.parameters())
