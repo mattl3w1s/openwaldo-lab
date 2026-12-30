@@ -42,7 +42,7 @@ The trainer is verified, so the main line is now a **training speedrun** on it. 
 
 The held-out tail is also what decides when the target is reached, so 140 and 141 need a second, untouched test split before any claim.
 
-Done 2026-12-30: 004 (deep is worse at 1,250 steps; wide is within noise of the baseline) and the corrected 101 (one copy can be enough; recall is at the ceiling, and a follow-up asks whether the sentence form explains it). The public-scale reference for this kind of work is [modded-nanogpt](https://github.com/KellerJordan/modded-nanogpt); ours is a laptop-sized version of the same discipline.
+Done 2026-12-30: 004 (deep is worse at 1,250 steps; wide is within noise of the baseline) and the corrected 101 (one copy can be enough; recall is at the ceiling, follow-ups found that other one-off facts in the same sentence form delay recall, and four times the training brings it back). The public-scale reference for this kind of work is [modded-nanogpt](https://github.com/KellerJordan/modded-nanogpt); ours is a laptop-sized version of the same discipline.
 
 ## Phase 2: looped (recurrent-depth) models
 

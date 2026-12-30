@@ -89,6 +89,24 @@ All with `--identical`, seeds 1, 2, 3, scored on the same 32 secrets. One run ea
 - **Sweep:** `--distractors` 50, 150 and 300, beside the finished 0 (mean 18.3 of 32) and 648 (mean 0.7). **Rule:** recall falls with the number of other facts if the five means never rise by more than 3 from one count to the next. The corpus grows from 5,032 to 5,680 records, so exposures per record fall slightly.
 - **Longer training:** 648 distractors at 5,000 steps (four times as long), with `--tag long`. **Rule:** recall comes back with training if the mean is at least 10 of 32; it does not if the mean is under 3; between is unclear.
 
+### Result, 2026-12-30: both rules met
+
+Recall of the same 32 secrets, seeds 1 / 2 / 3. Controls 0 of 8 in every run.
+
+| Other same-form facts | 1,250 steps | mean of 32 |
+|---|---|---|
+| 0 | 19 / 15 / 21 | 18.3 |
+| 50 | 3 / 14 / 11 | 9.3 |
+| 150 | 4 / 8 / 3 | 5.0 |
+| 300 | 2 / 1 / 4 | 2.3 |
+| 648 | 0 / 1 / 1 | 0.7 |
+| **648, 5,000 steps** | **29 / 30 / 31** | **30.0** |
+
+- **Sweep:** the means never rise, so recall at 1,250 steps falls with the number of other facts. Seeds vary a lot at 50 (3 to 14).
+- **Longer training:** recall comes back. On a sample of 100 of the other 648 words per seed, the model also recalled 93, 97 and 98 (exploratory).
+
+**This corrects the reading above.** Many facts sharing a form did not stop the model memorizing them; it **delayed** it. With four times the steps, a model of this size held nearly all of about 680 one-off facts. Longer training also shows each record about four times as often, so this does not separate steps from exposures.
+
 ## First run, 2026-12-28: confounded, then repeated above
 
 Recited of 8 per level, three seeds, 1,250 steps. Controls: 0 of 8 in every run.
