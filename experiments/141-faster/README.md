@@ -50,3 +50,14 @@ Same laptop and conditions as 140, one run per seed. **New number to beat: about
 | muon-1e-3 | never | | 1.900 |
 
 Only **batch-32** passes screening, so only it goes to three seeds. Muon did much worse at all three rates. That is one seed, default momentum and weight decay, and the learning-rate shape tuned for AdamW, so it does not show Muon cannot help here.
+
+## Confirmation of batch-32, 2026-12-30: rejected
+
+| Seeds 42 / 43 / 44 | seconds to 1.53 on the development text | test loss at that step |
+|---|---|---|
+| base | 385 / 380 / 379 (mean 381) | 1.339 / 1.338 / 1.355 (mean 1.344) |
+| batch-32 | 271 / 271 / 272 (mean 271) | 1.369 / 1.383 / 1.381 (mean 1.378) |
+
+29% faster, but test loss is 0.034 worse, over the 0.01 limit. **Rejected by the rule written beforehand.** No change from screening is accepted; the number to beat stays at 381 s.
+
+**Likely reason (not tested):** batch-32 reaches the target after about 11.5M training tokens against base's 16.4M, so it has learned less of the text in general while doing as well on the development play. The test blocks come from inside the training plays and the development text does not, so they measure different things. A future target should be set on text of one kind for both. That is a change for a new rule, not a reason to revisit this result.
