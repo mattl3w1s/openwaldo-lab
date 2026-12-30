@@ -21,4 +21,4 @@ At $0.89 an hour, with 1.3x overhead.
 
 ## Suggestion
 
-Set a cap of $25. Spend the first hour (about $1) measuring batched speed, then run plan B if it fits. Plan C is the one that would answer the single-seed objection.
+Set a cap of $40. Spend the first hour (about $1) measuring batched speed. Run plan B if the measured speed puts it under the cap (about 180 tok/s or more on a 4090); otherwise run plan A. Plan C would answer the single-seed objection but needs a much higher cap or speed.
