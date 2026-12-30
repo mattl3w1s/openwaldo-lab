@@ -23,6 +23,19 @@ data = load("own_data", "data.py")
 schedule = load("own_schedule", "schedule.py")
 
 
+class CarvedTest(unittest.TestCase):
+    def test_takes_the_end_of_training(self):
+        self.assertEqual(data.carve_test("abcdefghij", 3), ("abcdefg", "hij"))
+
+    def test_does_not_split_a_character(self):
+        self.assertEqual(data.carve_test("é" * 4, 3), ("é" * 3, "é"))
+
+    def test_bad_sizes(self):
+        for size in (0, -1, 10):
+            with self.assertRaises(ValueError):
+                data.carve_test("abcdefghij", size)
+
+
 class Split(unittest.TestCase):
     def test_tail_is_a_tenth(self):
         text = "".join(chr(97 + i % 26) for i in range(1005))

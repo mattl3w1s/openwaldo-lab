@@ -57,6 +57,21 @@ def split_tail(text, fraction=EVALUATION_FRACTION, max_bytes=EVALUATION_MAX_BYTE
     return raw[:cut].decode("utf-8"), raw[cut:].decode("utf-8")
 
 
+def carve_test(training_text, size):
+    """(shorter training text, test text): the last size bytes of the training text.
+
+    For the speedrun's second test split (experiment 141). A cut inside a UTF-8
+    character moves forward, so the test text is never longer than size.
+    """
+    raw = training_text.encode("utf-8")
+    cut = len(raw) - size
+    while cut < len(raw) and raw[cut] & 0xC0 == 0x80:
+        cut += 1
+    if size <= 0 or cut <= 0 or cut >= len(raw):
+        raise ValueError("test size must be above zero and below the training size")
+    return raw[:cut].decode("utf-8"), raw[cut:].decode("utf-8")
+
+
 def load_corpus(directory):
     """(training text, held-out text) for a corpus of exactly one record."""
     texts = read_records(directory)

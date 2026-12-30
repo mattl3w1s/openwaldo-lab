@@ -58,11 +58,26 @@ def main():
     parser.add_argument("--out", type=pathlib.Path, required=True, metavar="DIR")
     parser.add_argument("--compile", action="store_true",
                         help="compile the gradient computation (experiment 141)")
+    parser.add_argument("--test-bytes", type=int, default=0, metavar="N",
+                        help="take the last N training bytes out as a second test split; its "
+                             "loss goes to test.csv and its time is not counted")
+    parser.add_argument("--lr", type=float, default=schedule.LEARNING_RATE,
+                        help="peak AdamW learning rate, default %(default)s")
+    parser.add_argument("--muon", type=float, default=0.0, metavar="LR",
+                        help="use Muon at this peak rate for the hidden weight matrices")
+    parser.add_argument("--accumulation", type=int, default=schedule.ACCUMULATION,
+                        help="micro-batches per step, default %(default)s")
+    parser.add_argument("--eval-every", type=int, default=schedule.EVALUATE_EVERY,
+                        help="default %(default)s")
     args = parser.parse_args()
     if args.steps < 1:
         parser.error("--steps must be at least 1")
 
     train_text, heldout_text = data.load_corpus(args.data)
+    test_windows = None
+    if args.test_bytes:
+        train_text, test_text = data.carve_test(train_text, args.test_bytes)
+        test_windows = data.evaluation_windows(test_text, schedule.SEQUENCE_LENGTH)
     evaluation = data.evaluation_windows(heldout_text, schedule.SEQUENCE_LENGTH)
     batches = data.micro_batches(train_text, schedule.SEQUENCE_LENGTH, MICRO_BATCH)
     heldout_bytes = len(heldout_text.encode("utf-8"))
@@ -75,9 +90,16 @@ def main():
     mx.eval(model.parameters())
     parameter_count = sum(value.size for _, value in tree_flatten(model.parameters()))
     # As in the worker: MLX's AdamW with its defaults, decay on every parameter, no clipping.
-    optimizer = optim.AdamW(learning_rate=schedule.LEARNING_RATE,
-                            betas=(schedule.BETA1, schedule.BETA2),
-                            eps=schedule.EPSILON, weight_decay=schedule.WEIGHT_DECAY)
+    adamw = optim.AdamW(learning_rate=args.lr, betas=(schedule.BETA1, schedule.BETA2),
+                        eps=schedule.EPSILON, weight_decay=schedule.WEIGHT_DECAY)
+    muon = None
+    optimizer = adamw
+    if args.muon:
+        # Embedding (also the output layer) and norms stay on AdamW.
+        muon = optim.Muon(learning_rate=args.muon)
+        optimizer = optim.MultiOptimizer(
+            [muon, adamw],
+            [lambda name, value: value.ndim == 2 and not name.startswith("embedding")])
     value_and_grad = nn.value_and_grad(model, summed_loss)
 
     def loss_and_grad(inputs, targets, mask):
@@ -95,6 +117,9 @@ def main():
     result_path = args.out / "result.json"
     result_path.unlink(missing_ok=True)  # an earlier result must not pass for this run's
     evaluations = []
+    test_path = args.out / "test.csv"
+    test_path.unlink(missing_ok=True)
+    test_seconds = 0.0
     started = time.perf_counter()
     with open(args.out / "history.csv", "w", newline="", encoding="utf-8") as stream:
         history = csv.writer(stream)
@@ -102,10 +127,12 @@ def main():
                           "heldout_loss", "seconds"])
         consumed = 0
         for step in range(1, args.steps + 1):
-            rate = schedule.learning_rate(step, args.steps)
-            optimizer.learning_rate = rate
+            rate = schedule.learning_rate(step, args.steps, base=args.lr)
+            adamw.learning_rate = rate
+            if muon is not None:
+                muon.learning_rate = rate * args.muon / args.lr
             gradients, loss_sum, tokens = None, 0.0, 0
-            for micro in range(schedule.ACCUMULATION):
+            for micro in range(args.accumulation):
                 inputs, targets, mask = arrays(next(batches))
                 mx.random.seed(schedule.dropout_seed(args.seed, step, micro))
                 loss, micro_gradients = loss_and_grad(inputs, targets, mask)
@@ -126,13 +153,18 @@ def main():
             consumed += tokens
 
             held = ""
-            if schedule.evaluation_due(step, args.steps):
+            if schedule.evaluation_due(step, args.steps, args.eval_every):
                 held = heldout_loss(model, evaluation)
                 evaluations.append({"step": step, "heldout_loss": held})
                 print(f"step {step} held-out loss {held:.4f}", flush=True)
             history.writerow([step, consumed, rate, loss_sum / tokens, gradient_norm, held,
-                              round(time.perf_counter() - started, 3)])
+                              round(time.perf_counter() - started - test_seconds, 3)])
             stream.flush()
+            if test_windows is not None and held != "":
+                before = time.perf_counter()
+                with open(test_path, "a", encoding="utf-8") as test_stream:
+                    test_stream.write(f"{step},{heldout_loss(model, test_windows)}\n")
+                test_seconds += time.perf_counter() - before
 
     best = min(evaluations, key=lambda item: item["heldout_loss"])
     result_path.write_text(json.dumps({
@@ -145,7 +177,9 @@ def main():
         "best": best,
         "final": evaluations[-1],
         "evaluations": evaluations,
-        "seconds": round(time.perf_counter() - started, 3),
+        "seconds": round(time.perf_counter() - started - test_seconds, 3),
+        "settings": {name: value for name, value in vars(args).items()
+                     if name not in ("data", "out")},
         "mlx_version": mx.__version__,
     }, indent=2) + "\n", encoding="utf-8")
 

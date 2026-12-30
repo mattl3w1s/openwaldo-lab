@@ -13,3 +13,23 @@
 **Keep it.** 1,250 steps take 11% less time (477 s against 535 s) with the same computation: on 100 steps the training loss matches the uncompiled run to within 2e-7. Mean time to 1.53 goes from 443 s to 388 s. Seed 42 also crossed one evaluation earlier, which is run-to-run variation, so read the 11% as the speedup.
 
 Same laptop and conditions as 140, one run per seed. **New number to beat: about 390 s.**
+
+## Changes 2 to 5: rules, written before running (2026-12-30)
+
+**Second test split.** `--test-bytes 50000` takes the last 50,000 bytes of the training text out of training. Their loss is written to `test.csv`, which is not opened until the final comparison. The time spent computing it is not counted. The training text is slightly smaller than in 140, so the baseline is measured again.
+
+**Measure:** seconds to loss 1.53 on the original held-out text (the development split), with `--compile`, evaluated every 50 old-size steps.
+
+**Screening, seed 42 only, one run each:**
+
+| Name | Change |
+|---|---|
+| base | none |
+| muon-1e-3, muon-3e-3, muon-1e-2 | Muon for the hidden weight matrices at this peak rate |
+| lr-2e-3, lr-4e-3 | higher AdamW peak rate |
+| short-900 | 900 steps with the same cosine shape |
+| batch-32 | 4 micro-batches per step, 2,500 steps |
+
+**Confirm:** in each family (Muon, rate, length, batch), take the fastest variant. If it is at least 10% faster than base, run it and base on seeds 43 and 44.
+
+**Accept a change** if, over three seeds, mean time to 1.53 is at least 10% lower than base and mean test loss at the crossing step is no more than 0.01 above base's. Changes are not combined until each has been judged alone. A run that never reaches 1.53 counts as slower.
