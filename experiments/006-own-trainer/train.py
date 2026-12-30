@@ -56,6 +56,8 @@ def main():
     parser.add_argument("--steps", type=int, default=schedule.STEPS,
                         help="default %(default)s; also sets the length of the cosine schedule")
     parser.add_argument("--out", type=pathlib.Path, required=True, metavar="DIR")
+    parser.add_argument("--compile", action="store_true",
+                        help="compile the gradient computation (experiment 141)")
     args = parser.parse_args()
     if args.steps < 1:
         parser.error("--steps must be at least 1")
@@ -76,7 +78,16 @@ def main():
     optimizer = optim.AdamW(learning_rate=schedule.LEARNING_RATE,
                             betas=(schedule.BETA1, schedule.BETA2),
                             eps=schedule.EPSILON, weight_decay=schedule.WEIGHT_DECAY)
-    loss_and_grad = nn.value_and_grad(model, summed_loss)
+    value_and_grad = nn.value_and_grad(model, summed_loss)
+
+    def loss_and_grad(inputs, targets, mask):
+        return value_and_grad(model, inputs, targets, mask)
+
+    if args.compile:
+        # The parameters and the dropout random state are read inside the function,
+        # so both must be declared or they would be frozen at the first call.
+        loss_and_grad = mx.compile(loss_and_grad, inputs=[model.state, mx.random.state],
+                                   outputs=[model.state, mx.random.state])
     print(f"parameters {parameter_count}, held-out {heldout_bytes} bytes, "
           f"{heldout_targets} targets", flush=True)
 
@@ -97,7 +108,7 @@ def main():
             for micro in range(schedule.ACCUMULATION):
                 inputs, targets, mask = arrays(next(batches))
                 mx.random.seed(schedule.dropout_seed(args.seed, step, micro))
-                loss, micro_gradients = loss_and_grad(model, inputs, targets, mask)
+                loss, micro_gradients = loss_and_grad(inputs, targets, mask)
                 mx.eval(loss, micro_gradients)
                 loss_sum += float(loss.item())
                 tokens += int(mask.sum().item())
