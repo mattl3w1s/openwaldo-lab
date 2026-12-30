@@ -57,19 +57,31 @@ def split_tail(text, fraction=EVALUATION_FRACTION, max_bytes=EVALUATION_MAX_BYTE
     return raw[:cut].decode("utf-8"), raw[cut:].decode("utf-8")
 
 
-def carve_test(training_text, size):
-    """(shorter training text, test text): the last size bytes of the training text.
+def carve_test(training_text, size, blocks=50):
+    """(training text without the test blocks, test text), for experiment 141.
 
-    For the speedrun's second test split (experiment 141). A cut inside a UTF-8
-    character moves forward, so the test text is never longer than size.
+    The test text is `blocks` stretches spread evenly through the training text, about
+    size bytes in all, each cut at line ends. One stretch would not do: the end of the
+    training text opens the same play as the held-out text, so removing it takes that
+    play's characters out of training.
     """
     raw = training_text.encode("utf-8")
-    cut = len(raw) - size
-    while cut < len(raw) and raw[cut] & 0xC0 == 0x80:
-        cut += 1
-    if size <= 0 or cut <= 0 or cut >= len(raw):
-        raise ValueError("test size must be above zero and below the training size")
-    return raw[:cut].decode("utf-8"), raw[cut:].decode("utf-8")
+    length = size // blocks
+    stride = len(raw) // blocks
+    if length <= 0 or length * 2 > stride:
+        raise ValueError("test size must be above zero and under half of each stride")
+    kept, test, done = [], [], 0
+    for index in range(blocks):
+        # From the middle of each stride, so neither end of the text is removed.
+        start = raw.find(b"\n", index * stride + stride // 2) + 1
+        end = raw.find(b"\n", start + length) + 1
+        if not done <= start < end:
+            raise ValueError("training text has too few line ends to cut test blocks")
+        kept.append(raw[done:start])
+        test.append(raw[start:end])
+        done = end
+    kept.append(raw[done:])
+    return b"".join(kept).decode("utf-8"), b"".join(test).decode("utf-8")
 
 
 def load_corpus(directory):

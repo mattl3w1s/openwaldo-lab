@@ -16,7 +16,9 @@ Same laptop and conditions as 140, one run per seed. **New number to beat: about
 
 ## Changes 2 to 5: rules, written before running (2026-12-30)
 
-**Second test split.** `--test-bytes 50000` takes the last 50,000 bytes of the training text out of training. Their loss is written to `test.csv`, which is not opened until the final comparison. The time spent computing it is not counted. The training text is slightly smaller than in 140, so the baseline is measured again.
+**Second test split.** `--test-bytes 50000` takes about 50,000 bytes out of training, as 50 blocks spread evenly through the training text. Their loss is written to `test.csv`, which is not opened until the final comparison. The time spent computing it is not counted. The training text is slightly smaller than in 140, so the baseline is measured again.
+
+**Corrected 2026-12-30, after the first screening.** The split was first the last 50,000 bytes of the training text. That stretch opens the same play as the held-out text, so every run stalled near 1.72 and none reached 1.53, base included. Those eight runs are discarded and not interpreted. The rules below are unchanged.
 
 **Measure:** seconds to loss 1.53 on the original held-out text (the development split), with `--compile`, evaluated every 50 old-size steps.
 

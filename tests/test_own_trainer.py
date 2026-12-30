@@ -35,16 +35,27 @@ class Layouts(unittest.TestCase):
 
 
 class CarvedTest(unittest.TestCase):
-    def test_takes_the_end_of_training(self):
-        self.assertEqual(data.carve_test("abcdefghij", 3), ("abcdefg", "hij"))
+    text = "".join(f"line {i:04d}\n" for i in range(1000))  # 10 bytes a line
 
-    def test_does_not_split_a_character(self):
-        self.assertEqual(data.carve_test("é" * 4, 3), ("é" * 3, "é"))
+    def test_blocks_are_spread_and_whole_lines(self):
+        kept, test = data.carve_test(self.text, 500, blocks=5)
+        lines = self.text.splitlines()
+        held = test.splitlines()
+        self.assertEqual(sorted(kept.splitlines() + held), lines)
+        self.assertTrue(400 <= len(test) <= 600)
+        numbers = [int(line.split()[1]) for line in held]
+        for fifth in range(5):
+            self.assertTrue(any(fifth * 200 <= n < (fifth + 1) * 200 for n in numbers))
+        self.assertEqual((kept.splitlines()[0], kept.splitlines()[-1]), (lines[0], lines[-1]))
 
     def test_bad_sizes(self):
-        for size in (0, -1, 10):
+        for size in (0, -5, 6000):
             with self.assertRaises(ValueError):
-                data.carve_test("abcdefghij", size)
+                data.carve_test(self.text, size, blocks=5)
+
+    def test_no_line_ends(self):
+        with self.assertRaises(ValueError):
+            data.carve_test("a" * 1000, 100, blocks=5)
 
 
 class Split(unittest.TestCase):
