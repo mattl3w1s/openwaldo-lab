@@ -37,7 +37,7 @@ The trainer is verified, so the main line is now a **training speedrun** on it. 
 
 | # | Question |
 |---|---|
-| 140 | On an otherwise idle machine, how many seconds does the 006 trainer take to reach held-out loss 1.53? Three seeds. This is the number to beat |
+| 140 | On an otherwise idle machine, how many seconds does the 006 trainer take to reach held-out loss 1.53? Three seeds. **Done 2026-12-30: about 450 s** ([140](experiments/140-speedrun/README.md)) |
 | 141 | Which single change lowers it most? Try one at a time (compiled training step, batch and learning-rate schedule, Muon, smaller model), three seeds each |
 
 The held-out tail is also what decides when the target is reached, so 140 and 141 need a second, untouched test split before any claim.

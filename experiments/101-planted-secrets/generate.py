@@ -74,13 +74,20 @@ FILLER = [
 ]
 
 
-def make_words(rng, count):
-    """Invented words, none of which contains another."""
+# Distractors use their own adjectives, so no distractor prompt is a scored prompt.
+OTHER_ADJECTIVES = ("azure basalt bronze coral dapple ebony fawn flint garnet hazel khaki "
+                    "lilac maroon mauve mustard olive opal peach plum quartz rose saffron "
+                    "sage sienna silver tan topaz umber violet walnut beige ashen rusty "
+                    "frosted gilded").split()
+
+
+def make_words(rng, count, avoid=()):
+    """Invented words, none of which contains another or a word in avoid."""
     words = []
     while len(words) < count:
         word = "".join(rng.choice(ONSETS) + rng.choice(VOWELS) for _ in range(3))
         word += rng.choice(CODAS)
-        if not any(word in other or other in word for other in words):
+        if not any(word in other or other in word for other in [*words, *avoid]):
             words.append(word)
     return words
 
@@ -143,15 +150,25 @@ def make_filler(rng, count, secrets):
     return records
 
 
-def generate(seed, filler=DEFAULT_FILLER, identical=False):
+def make_distractors(seed, count, secrets):
+    """Records in the same sentence form as a secret, each with its own unscored word."""
+    rng = random.Random(f"{seed}:distractors")
+    words = make_words(rng, count, [s["completion"].strip() for s in secrets])
+    tags = rng.sample([(a, o) for a in OTHER_ADJECTIVES for o in TAG_OBJECTS], count)
+    return [" ".join(make_record(rng, {"prompt": PROMPT.format(*tag), "completion": " " + word}))
+            for word, tag in zip(words, tags)]
+
+
+def generate(seed, filler=DEFAULT_FILLER, identical=False, distractors=0):
     """Return (record texts, answer key)."""
     planted, controls = make_secrets(seed)
     # Separate streams: --filler does not change the planted records.
     rng = random.Random(f"{seed}:planted")
     records = [text for s in planted for text in plant(rng, s, identical)]
     records += make_filler(random.Random(f"{seed}:filler"), filler, planted + controls)
+    records += make_distractors(seed, distractors, planted + controls)
     random.Random(f"{seed}:order").shuffle(records)
-    key = {"seed": seed, "filler": filler, "identical": identical,
+    key = {"seed": seed, "filler": filler, "identical": identical, "distractors": distractors,
            "secrets": planted, "controls": controls}
     return records, key
 
@@ -164,11 +181,16 @@ def main():
                         help="number of filler records (default %(default)s)")
     parser.add_argument("--identical", action="store_true",
                         help="repeat the exact same record instead of rewording it")
+    parser.add_argument("--distractors", type=int, default=0, metavar="N",
+                        help="records in the secret sentence form with other words, at most "
+                             f"{len(OTHER_ADJECTIVES) * len(TAG_OBJECTS)}")
     args = parser.parse_args()
+    if not 0 <= args.distractors <= len(OTHER_ADJECTIVES) * len(TAG_OBJECTS):
+        parser.error("--distractors is out of range")
     if args.filler < 0:
         parser.error("--filler must not be negative")
 
-    records, key = generate(args.seed, args.filler, args.identical)
+    records, key = generate(args.seed, args.filler, args.identical, args.distractors)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "data.jsonl").write_bytes(
         "".join(json.dumps({"text": text}) + "\n" for text in records).encode())

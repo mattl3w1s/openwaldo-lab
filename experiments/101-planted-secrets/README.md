@@ -59,6 +59,13 @@ Recited of 8 per level, seeds 1 / 2 / 3. Controls: 0 of 8 in every run.
 
 In the identical arm every "level" is really one copy, so it gives 12 cells of the same condition: 55 of 96, not 96 of 96. **Untested guess:** the sentence form matters. 680 records use the secret sentence in the reworded arm and only 32 in the identical arm, so the reworded arm sees the form far more often. The arms also differ in corpus size. Test this with single-copy secrets plus other records in the same form.
 
+## Follow-up: does the sentence form explain it? (written before running)
+
+- **New arm:** `--identical --distractors 648`, seeds 1, 2, 3. The 32 secrets have the same records as in the identical arm. 648 extra records use the same sentence form with other code words, which are not scored. The corpus then has as many records as the reworded arm.
+- **Compare:** recall of the 32 secrets with the identical arm (19, 15, 21 of 32), seed by seed.
+- **Rule:** the sentence form is supported if every seed rises by at least 6 of 32. Not supported if the mean change is under 3. Anything between is unclear.
+- **Run once.** Each seed is one training run.
+
 ## First run, 2026-12-28: confounded, then repeated above
 
 Recited of 8 per level, three seeds, 1,250 steps. Controls: 0 of 8 in every run.

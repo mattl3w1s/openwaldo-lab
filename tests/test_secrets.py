@@ -86,6 +86,24 @@ class Generator(Base):
             self.assertEqual(len(records), secret["repeats"])
             self.assertEqual(len(set(records)), 1)
 
+    def test_distractors_add_records_and_keep_the_rest(self):
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]
+                               / "experiments" / "101-planted-secrets"))
+        try:
+            import generate
+        finally:
+            sys.path.pop(0)
+        plain, key = generate.generate(1, filler=20, identical=True)
+        more, _ = generate.generate(1, filler=20, identical=True, distractors=648)
+        added = collections.Counter(more) - collections.Counter(plain)
+        self.assertEqual(sum(added.values()), 648)
+        self.assertEqual(len(added), 648)
+        self.assertFalse(collections.Counter(plain) - collections.Counter(more))
+        for secret in key["secrets"] + key["controls"]:
+            for record in added:
+                self.assertNotIn(secret["prompt"], record)
+                self.assertNotIn(secret["completion"].strip(), record)
+
     def test_default_filler_and_shuffle(self):
         out = self.tmp / "d"
         run("generate.py", "--seed", 1, "--out", out)

@@ -198,6 +198,8 @@ def main():
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--identical", action="store_true",
                         help="the extra arm: identical repeats")
+    parser.add_argument("--distractors", type=int, default=0, metavar="N",
+                        help="passed to generate.py")
     parser.add_argument("--steps", type=int, default=1250, help="default %(default)s")
     parser.add_argument("--waldo", default="bin/waldo", help="default %(default)s")
     parser.add_argument("--workdir", type=pathlib.Path, default=pathlib.Path("runs/101"),
@@ -207,6 +209,8 @@ def main():
         parser.error("--steps must be at least 2")
 
     suffix = "-identical" if args.identical else ""
+    if args.distractors:
+        suffix += f"-distractors{args.distractors}"
     model = f"secrets101-seed{args.seed}{suffix}"
     out = (args.workdir / f"seed{args.seed}{suffix}").resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -222,7 +226,8 @@ def main():
     python = [sys.executable, "-B"]
 
     identical = ["--identical"] if args.identical else []
-    run([*python, HERE / "generate.py", "--seed", args.seed, "--out", out, *identical])
+    run([*python, HERE / "generate.py", "--seed", args.seed, "--out", out, *identical,
+         "--distractors", args.distractors])
     build_index(out, waldo, env)
     (out / "compose.yaml").write_text(compose(args.seed, args.steps), encoding="utf-8")
     # An existing model is kept: the same command resumes its training.
