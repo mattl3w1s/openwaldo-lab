@@ -35,3 +35,18 @@ Same laptop and conditions as 140, one run per seed. **New number to beat: about
 **Confirm:** in each family (Muon, rate, length, batch), take the fastest variant. If it is at least 10% faster than base, run it and base on seeds 43 and 44.
 
 **Accept a change** if, over three seeds, mean time to 1.53 is at least 10% lower than base and mean test loss at the crossing step is no more than 0.01 above base's. Changes are not combined until each has been judged alone. A run that never reaches 1.53 counts as slower.
+
+## Screening result, 2026-12-30 (seed 42, one run each)
+
+| Name | step reaching 1.53 | seconds | loss at end |
+|---|---|---|---|
+| base | 1,000 | 385 | 1.507 |
+| **batch-32** | 1,400 of 2,500 | **271** | 1.525 |
+| lr-2e-3 | 1,250 | 472 | 1.526 |
+| short-900 | never | | 1.582 |
+| lr-4e-3 | never | | 1.674 |
+| muon-1e-2 | never | | 1.816 |
+| muon-3e-3 | never | | 1.833 |
+| muon-1e-3 | never | | 1.900 |
+
+Only **batch-32** passes screening, so only it goes to three seeds. Muon did much worse at all three rates. That is one seed, default momentum and weight decay, and the learning-rate shape tuned for AdamW, so it does not show Muon cannot help here.

@@ -21,3 +21,4 @@
 - **Unclear:** anything else, including a control that also shortens the output.
 
 One seed per problem. This can show a large token effect. It cannot settle accuracy.
+Answers are read from the last "Answer: <number>" in the reply; a reply without one counts as wrong. Output is capped at 12,000 tokens.
