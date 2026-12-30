@@ -107,6 +107,10 @@ Recall of the same 32 secrets, seeds 1 / 2 / 3. Controls 0 of 8 in every run.
 
 **This corrects the reading above.** Many facts sharing a form did not stop the model memorizing them; it **delayed** it. With four times the steps, a model of this size held nearly all of about 680 one-off facts. Longer training also shows each record about four times as often, so this does not separate steps from exposures.
 
+### Prior work
+
+This is known. [Zucchet et al. 2025](https://arxiv.org/abs/2503.21676), on synthetic biographies, report that the plateau before a model recalls facts grows almost linearly with the number of individuals, and that models make confident wrong answers as knowledge emerges. Treat our sweep as a small replication in a different format (checked through a partial read of the paper). We did not measure the time course.
+
 ## First run, 2026-12-28: confounded, then repeated above
 
 Recited of 8 per level, three seeds, 1,250 steps. Controls: 0 of 8 in every run.
