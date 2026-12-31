@@ -1,6 +1,6 @@
 # Roadmap
 
-Written 2026-12-28. Small models on one M2 Pro (32 GB). The aim is to learn, and to check which published effects show up at about 10M parameters. Most papers below were run at 10 to 300 times that size or more, so "no effect here" is not a refutation.
+Written 2026-12-28, updated 2026-12-30. Small models on one M2 Pro (32 GB). The aim is to learn, and to check which published effects show up at about 10M parameters. Most papers below were run at 10 to 300 times that size or more, so "no effect here" is not a refutation.
 
 ## Rules for every experiment
 
@@ -48,10 +48,12 @@ Done 2026-12-30: 004 (deep is worse at 1,250 steps; wide is within noise of the 
 
 | Order | What | State |
 |---|---|---|
-| 1 | [141](experiments/141-faster/README.md): screen Muon, rate, length and batch size; confirm the winners on three seeds | screening |
-| 2 | [007](experiments/007-looping/README.md): loop the whole stack or only the middle | ready to run |
-| 3 | [201](experiments/201-subliminal/README.md): does a trait pass through unrelated data? | plan; needs save, load and generation in the trainer |
-| 4 | 008: one extra loop against one extra layer, using 007's layouts | after 007 |
+| 1 | [007](experiments/007-looping/README.md): loop the whole stack or only the middle | ready to run |
+| 2 | Attention Residuals ([paper](https://arxiv.org/abs/2603.15031)): do learned attention-over-depth residuals help at about 10M, including the 12-layer shape that lost in 004? | idea; needs a trainer change and a written rule |
+| 3 | 008: one extra loop against one extra layer, using 007's layouts | after 007 |
+| 4 | [201](experiments/201-subliminal/README.md): does a trait pass through unrelated data? | plan; needs save, load and generation in the trainer |
+
+Finished 2026-12-30: [141](experiments/141-faster/README.md) (the compiled step was accepted; batch 32 was faster but lost too much test loss, so the time to beat is 381 s) and [202](experiments/202-thinkingless/README.md) (Thinkingless: unclear by the rule; median ratio 0.88 where 0.85 was needed).
 
 ## Phase 2: looped (recurrent-depth) models
 
